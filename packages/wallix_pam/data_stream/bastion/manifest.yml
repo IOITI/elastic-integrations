@@ -6,6 +6,8 @@ streams:
       - name: syslog_host
         type: text
         title: Syslog Host
+        description: >-
+          Interface address the Elastic Agent listens on. The default `localhost` only accepts connections from the agent host itself; set it to the IP address of the interface that receives the Wallix PAM syslog traffic, or `0.0.0.0` to listen on all interfaces.
         multi: false
         required: true
         show_user: true
@@ -71,6 +73,8 @@ streams:
       - name: syslog_host
         type: text
         title: Syslog Host
+        description: >-
+          Interface address the Elastic Agent listens on. The default `localhost` only accepts connections from the agent host itself; set it to the IP address of the interface that receives the Wallix PAM syslog traffic, or `0.0.0.0` to listen on all interfaces.
         multi: false
         required: true
         show_user: true
