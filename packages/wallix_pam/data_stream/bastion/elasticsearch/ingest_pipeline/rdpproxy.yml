@@ -2,12 +2,14 @@
 description: Parse Wallix PAM RDP proxy events
 processors:
   - grok:
+      tag: grok_message
       field: message
       patterns:
         - '^\[rdpproxy\] %{GREEDYDATA:_tmp.kv}$'
         - '^\[RDP Session\] %{GREEDYDATA:_tmp.kv}$'
       ignore_failure: true
   - kv:
+      tag: kv_tmp_kv
       field: _tmp.kv
       field_split: ' (?=(?:[^"]*"[^"]*")*[^"]*$)(?=[A-Za-z_][A-Za-z0-9_]*=)'
       value_split: '='
@@ -16,80 +18,97 @@ processors:
       ignore_missing: true
       ignore_failure: true
   - convert:
+      tag: convert_wallix_pam_size_to_long
       field: wallix_pam.size
       type: long
       ignore_missing: true
       ignore_failure: true
   - convert:
+      tag: convert_wallix_pam_primary_authentication_to_double
       field: wallix_pam.primary_authentication
       type: double
       ignore_missing: true
       ignore_failure: true
   - convert:
+      tag: convert_wallix_pam_fetch_rights_to_double
       field: wallix_pam.fetch_rights
       type: double
       ignore_missing: true
       ignore_failure: true
   - convert:
+      tag: convert_wallix_pam_checkout_target_to_double
       field: wallix_pam.checkout_target
       type: double
       ignore_missing: true
       ignore_failure: true
   - convert:
+      tag: convert_wallix_pam_target_connection_to_double
       field: wallix_pam.target_connection
       type: double
       ignore_missing: true
       ignore_failure: true
   - convert:
+      tag: convert_wallix_pam_primary_connection_to_double
       field: wallix_pam.primary_connection
       type: double
       ignore_missing: true
       ignore_failure: true
   - convert:
+      tag: convert_wallix_pam_total_to_double
       field: wallix_pam.total
       type: double
       ignore_missing: true
       ignore_failure: true
   - set:
+      tag: set_user_name_from_wallix_pam_user
       field: user.name
       copy_from: wallix_pam.user
       if: ctx.wallix_pam?.user != null && ctx.user?.name == null
   - set:
+      tag: set_user_target_name_from_wallix_pam_account
       field: user.target.name
       copy_from: wallix_pam.account
       if: ctx.wallix_pam?.account != null && ctx.user?.target?.name == null
   - set:
+      tag: set_source_address_from_wallix_pam_client_ip
       field: source.address
       copy_from: wallix_pam.client_ip
       if: ctx.wallix_pam?.client_ip != null && ctx.source?.address == null
   - set:
+      tag: set_destination_address_from_wallix_pam_target_ip
       field: destination.address
       copy_from: wallix_pam.target_ip
       if: ctx.wallix_pam?.target_ip != null && ctx.destination?.address == null
   - grok:
+      tag: grok_source_address
       field: source.address
       patterns:
         - '^%{IP:source.ip}$'
       ignore_failure: true
       if: ctx.source?.address != null
   - grok:
+      tag: grok_destination_address
       field: destination.address
       patterns:
         - '^%{IP:destination.ip}$'
       ignore_failure: true
       if: ctx.destination?.address != null
   - set:
+      tag: set_service_type_from_wallix_pam_service
       field: service.type
       copy_from: wallix_pam.service
       if: ctx.wallix_pam?.service != null && ctx.service?.type == null
   - lowercase:
+      tag: lowercase_service_type
       field: service.type
       ignore_missing: true
   - set:
+      tag: set_network_protocol_from_service_type
       field: network.protocol
       copy_from: service.type
       if: ctx.service?.type != null && ctx.network?.protocol == null
   - script:
+      tag: script_unescape_command_line
       lang: painless
       if: ctx.wallix_pam?.command_line instanceof String
       source: |
@@ -98,18 +117,22 @@ processors:
         ctx.process = ctx.process instanceof Map ? ctx.process : new HashMap();
         ctx.process.command_line = value;
   - set:
+      tag: set_file_name_from_wallix_pam_file_name
       field: file.name
       copy_from: wallix_pam.file_name
       if: ctx.wallix_pam?.file_name != null && ctx.file?.name == null
   - set:
+      tag: set_file_size_from_wallix_pam_size
       field: file.size
       copy_from: wallix_pam.size
       if: ctx.wallix_pam?.size != null && ctx.file?.size == null
   - set:
+      tag: set_file_hash_sha256_from_wallix_pam_sha256
       field: file.hash.sha256
       copy_from: wallix_pam.sha256
       if: ctx.wallix_pam?.sha256 != null && ctx.file?.hash?.sha256 == null
   - script:
+      tag: script_parse_event_duration
       lang: painless
       if: ctx.wallix_pam?.duration instanceof String || ctx.wallix_pam?.total != null
       ignore_failure: true
@@ -128,24 +151,29 @@ processors:
           ctx.event.duration = (long)(ctx.wallix_pam.total * 1000000000L);
         }
   - append:
+      tag: append_event_category_session
       field: event.category
       value: session
       allow_duplicates: false
   - append:
+      tag: append_event_category_process
       field: event.category
       value: process
       allow_duplicates: false
       if: ctx.wallix_pam?.type == 'NEW_PROCESS' || ctx.wallix_pam?.type == 'COMPLETED_PROCESS'
   - append:
+      tag: append_event_category_file
       field: event.category
       value: file
       allow_duplicates: false
       if: ctx.wallix_pam?.type == 'CB_COPYING_PASTING_FILE_FROM_REMOTE_SESSION'
   - set:
+      tag: set_event_action_from_wallix_pam_type
       field: event.action
       copy_from: wallix_pam.type
       if: ctx.wallix_pam?.type != null && ctx.event?.action == null
   - append:
+      tag: append_event_type_start
       field: event.type
       value: start
       allow_duplicates: false
@@ -153,6 +181,7 @@ processors:
         ctx.wallix_pam?.type == 'SESSION_ESTABLISHED_SUCCESSFULLY' ||
         ctx.wallix_pam?.type == 'NEW_PROCESS'
   - append:
+      tag: append_event_type_end
       field: event.type
       value: end
       allow_duplicates: false
@@ -162,16 +191,19 @@ processors:
         ctx.wallix_pam?.type == 'LOGOUT' ||
         ctx.wallix_pam?.type == 'COMPLETED_PROCESS'
   - append:
+      tag: append_event_type_access
       field: event.type
       value: access
       allow_duplicates: false
       if: ctx.wallix_pam?.type == 'CB_COPYING_PASTING_FILE_FROM_REMOTE_SESSION'
   - append:
+      tag: append_event_type_info
       field: event.type
       value: info
       allow_duplicates: false
       if: ctx.event?.type == null
   - set:
+      tag: set_event_outcome_success
       field: event.outcome
       value: success
       if: >-
@@ -179,10 +211,12 @@ processors:
         ctx.wallix_pam?.type == 'CERTIFICATE_CHECK_SUCCESS' ||
         ctx.wallix_pam?.type == 'DYNAMIC_CHANNEL_CREATION_ALLOWED'
   - set:
+      tag: set_event_reason_from_wallix_pam_description
       field: event.reason
       copy_from: wallix_pam.description
       if: ctx.wallix_pam?.description != null && ctx.event?.reason == null
   - remove:
+      tag: remove_temporary_and_copied_fields
       field:
         - _tmp
         - wallix_pam.account

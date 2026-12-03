@@ -2,11 +2,13 @@
 description: Parse Wallix PAM audit events
 processors:
   - grok:
+      tag: grok_message
       field: message
       patterns:
         - '^\[wabaudit\] %{GREEDYDATA:_tmp.kv}$'
       ignore_failure: true
   - kv:
+      tag: kv_tmp_kv
       field: _tmp.kv
       field_split: ' (?=(?:[^"]*"[^"]*")*[^"]*$)(?=[A-Za-z_][A-Za-z0-9_]*=)'
       value_split: '='
@@ -15,33 +17,40 @@ processors:
       ignore_missing: true
       ignore_failure: true
   - set:
+      tag: set_user_name_from_wallix_pam_user
       field: user.name
       copy_from: wallix_pam.user
       if: ctx.wallix_pam?.user != null && ctx.user?.name == null
   - set:
+      tag: set_source_address_from_wallix_pam_client_ip
       field: source.address
       copy_from: wallix_pam.client_ip
       if: ctx.wallix_pam?.client_ip != null && ctx.source?.address == null
   - grok:
+      tag: grok_source_address
       field: source.address
       patterns:
         - '^%{IP:source.ip}$'
       ignore_failure: true
       if: ctx.source?.address != null
   - append:
+      tag: append_event_category_configuration
       field: event.category
       value: configuration
       allow_duplicates: false
   - set:
+      tag: set_event_action_from_wallix_pam_action
       field: event.action
       copy_from: wallix_pam.action
       if: ctx.wallix_pam?.action != null && ctx.event?.action == null
   - append:
+      tag: append_event_type_creation
       field: event.type
       value: creation
       allow_duplicates: false
       if: ctx.wallix_pam?.action == 'add'
   - append:
+      tag: append_event_type_change
       field: event.type
       value: change
       allow_duplicates: false
@@ -50,20 +59,24 @@ processors:
         ctx.wallix_pam?.action == 'backup' ||
         ctx.wallix_pam?.action == 'restore'
   - append:
+      tag: append_event_type_deletion
       field: event.type
       value: deletion
       allow_duplicates: false
       if: ctx.wallix_pam?.action == 'delete'
   - append:
+      tag: append_event_type_info
       field: event.type
       value: info
       allow_duplicates: false
       if: ctx.wallix_pam?.action == 'list' || ctx.wallix_pam?.action == 'download'
   - set:
+      tag: set_event_outcome_success
       field: event.outcome
       value: success
       if: ctx.event?.outcome == null
   - set:
+      tag: set_event_reason_from_wallix_pam_infos
       field: event.reason
       copy_from: wallix_pam.infos
       if: >-
@@ -71,6 +84,7 @@ processors:
         ctx.wallix_pam.infos != '' &&
         ctx.event?.reason == null
   - remove:
+      tag: remove_temporary_and_copied_fields
       field:
         - _tmp
         - wallix_pam.action

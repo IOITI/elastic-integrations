@@ -2,6 +2,7 @@
 description: Parse Wallix PAM PAM events
 processors:
   - grok:
+      tag: grok_message
       field: message
       patterns:
         - '^pam_%{GREEDYDATA:wallix_pam.module}\(%{DATA:wallix_pam.service}:session\): session %{WORD:wallix_pam.pam_state} for user %{DATA:wallix_pam.user}(?:\(uid=%{INT:wallix_pam.uid}\))?(?: by \(uid=%{INT:wallix_pam.by_uid}\))?$'
@@ -10,69 +11,84 @@ processors:
         - '^%{GREEDYDATA:wallix_pam.infos}$'
       ignore_failure: true
   - grok:
+      tag: grok_log_syslog_appname
       field: log.syslog.appname
       patterns:
         - '^pam_%{GREEDYDATA:wallix_pam.module}$'
       ignore_failure: true
       if: ctx.wallix_pam?.module == null && ctx.log?.syslog?.appname instanceof String
   - grok:
+      tag: grok_wallix_pam_subcomponent
       field: wallix_pam.subcomponent
       patterns:
         - '^%{DATA:wallix_pam.service}:session$'
       ignore_failure: true
       if: ctx.wallix_pam?.service == null && ctx.wallix_pam?.subcomponent instanceof String
   - set:
+      tag: set_process_name_from_wallix_pam_service
       field: process.name
       copy_from: wallix_pam.service
       if: ctx.wallix_pam?.service != null && ctx.process?.name == null
   - set:
+      tag: set_user_name_from_wallix_pam_user
       field: user.name
       copy_from: wallix_pam.user
       if: ctx.wallix_pam?.user != null && ctx.user?.name == null
   - set:
+      tag: set_user_id_from_wallix_pam_uid
       field: user.id
       copy_from: wallix_pam.uid
       if: ctx.wallix_pam?.uid != null && ctx.user?.id == null
   - set:
+      tag: set_user_effective_id_from_wallix_pam_by_uid
       field: user.effective.id
       copy_from: wallix_pam.by_uid
       if: ctx.wallix_pam?.by_uid != null && ctx.user?.effective?.id == null
   - append:
+      tag: append_event_category_authentication
       field: event.category
       value: authentication
       allow_duplicates: false
   - set:
+      tag: set_event_action_session_opened
       field: event.action
       value: session-opened
       if: ctx.wallix_pam?.pam_state == 'opened' && ctx.event?.action == null
   - set:
+      tag: set_event_action_session_closed
       field: event.action
       value: session-closed
       if: ctx.wallix_pam?.pam_state == 'closed' && ctx.event?.action == null
   - append:
+      tag: append_event_type_start
       field: event.type
       value: start
       allow_duplicates: false
       if: ctx.wallix_pam?.pam_state == 'opened'
   - append:
+      tag: append_event_type_end
       field: event.type
       value: end
       allow_duplicates: false
       if: ctx.wallix_pam?.pam_state == 'closed'
   - append:
+      tag: append_event_type_info
       field: event.type
       value: info
       allow_duplicates: false
       if: ctx.wallix_pam?.pam_state == null
   - set:
+      tag: set_event_outcome_success
       field: event.outcome
       value: success
       if: ctx.event?.outcome == null && (ctx.wallix_pam?.pam_state == 'opened' || ctx.wallix_pam?.pam_state == 'closed')
   - set:
+      tag: set_event_reason_from_wallix_pam_infos
       field: event.reason
       copy_from: wallix_pam.infos
       if: ctx.wallix_pam?.infos != null && ctx.event?.reason == null
   - remove:
+      tag: remove_copied_fields
       field:
         - wallix_pam.by_uid
         - wallix_pam.uid

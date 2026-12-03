@@ -2,6 +2,7 @@
 description: Parse Wallix PAM administrative syslog events
 processors:
   - grok:
+      tag: grok_message
       field: message
       patterns:
         - '^%{WORD:_tmp.ssh_result} %{NOTSPACE:wallix_pam.method} for (?:invalid user )?%{DATA:user.name} from %{IP:source.ip} port %{POSINT:source.port:long}(?: %{GREEDYDATA:wallix_pam.infos})?$'
@@ -12,10 +13,12 @@ processors:
         - '^\[WABWATCHDOG\] %{GREEDYDATA:wallix_pam.infos}\.\.\. %{WORD:_tmp.watchdog_status}!$'
       ignore_failure: true
   - set:
+      tag: set_tmp_ssh_outcome_success
       field: _tmp.ssh_outcome
       value: success
       if: ctx.log?.syslog?.appname == 'sshd' && ctx._tmp?.ssh_result == 'Accepted'
   - set:
+      tag: set_tmp_ssh_outcome_failure
       field: _tmp.ssh_outcome
       value: failure
       if: >-
@@ -23,26 +26,31 @@ processors:
         (ctx._tmp?.ssh_result == 'Failed' ||
         (ctx.message instanceof String && ctx.message.startsWith('Invalid user ')))
   - append:
+      tag: append_event_category_authentication
       field: event.category
       value: authentication
       allow_duplicates: false
       if: ctx.log?.syslog?.appname == 'sshd'
   - append:
+      tag: append_event_category_process
       field: event.category
       value: process
       allow_duplicates: false
       if: ctx.process?.command_line != null
   - append:
+      tag: append_event_category_session
       field: event.category
       value: session
       allow_duplicates: false
       if: ctx.wallix_pam?.session_id != null
   - append:
+      tag: append_event_category_host
       field: event.category
       value: host
       allow_duplicates: false
       if: ctx._tmp?.watchdog_status != null
   - script:
+      tag: script_set_ssh_event_action
       lang: painless
       description: Derive event.action from the SSH authentication method and result.
       if: ctx._tmp?.ssh_outcome != null && ctx.event?.action == null
@@ -56,22 +64,27 @@ processors:
           ctx.event.action = 'ssh-invalid-user';
         }
   - set:
+      tag: set_event_action_sudo_command
       field: event.action
       value: sudo-command
       if: ctx.process?.command_line != null && ctx.event?.action == null
   - set:
+      tag: set_event_action_session_started
       field: event.action
       value: session-started
       if: ctx.log?.syslog?.appname == 'systemd' && ctx.wallix_pam?.session_id != null && ctx.event?.action == null
   - set:
+      tag: set_event_action_session_logged_out
       field: event.action
       value: session-logged-out
       if: ctx.log?.syslog?.appname == 'systemd-logind' && ctx.wallix_pam?.session_id != null && ctx.event?.action == null
   - set:
+      tag: set_event_action_service_status
       field: event.action
       value: service-status
       if: ctx._tmp?.watchdog_status != null && ctx.event?.action == null
   - append:
+      tag: append_event_type_start
       field: event.type
       value: start
       allow_duplicates: false
@@ -80,16 +93,19 @@ processors:
         ctx.process?.command_line != null ||
         (ctx.log?.syslog?.appname == 'systemd' && ctx.wallix_pam?.session_id != null)
   - append:
+      tag: append_event_type_end
       field: event.type
       value: end
       allow_duplicates: false
       if: ctx.log?.syslog?.appname == 'systemd-logind' && ctx.wallix_pam?.session_id != null
   - append:
+      tag: append_event_type_info
       field: event.type
       value: info
       allow_duplicates: false
       if: ctx._tmp?.watchdog_status != null || (ctx.log?.syslog?.appname == 'sshd' && ctx._tmp?.ssh_outcome != 'success')
   - set:
+      tag: set_event_outcome_success
       field: event.outcome
       value: success
       if: >-
@@ -99,6 +115,7 @@ processors:
         ctx.wallix_pam?.session_id != null ||
         ctx._tmp?.watchdog_status == 'OK')
   - set:
+      tag: set_event_outcome_failure
       field: event.outcome
       value: failure
       if: >-

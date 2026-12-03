@@ -2,11 +2,13 @@
 description: Parse Wallix PAM vault activity events
 processors:
   - grok:
+      tag: grok_message
       field: message
       patterns:
         - '^\[Vault Activity\] %{GREEDYDATA:_tmp.kv}$'
       ignore_failure: true
   - kv:
+      tag: kv_tmp_kv
       field: _tmp.kv
       field_split: ' (?=(?:[^"]*"[^"]*")*[^"]*$)(?=[A-Za-z_][A-Za-z0-9_]*=)'
       value_split: '='
@@ -15,51 +17,62 @@ processors:
       ignore_missing: true
       ignore_failure: true
   - convert:
+      tag: convert_wallix_pam_session_to_boolean
       field: wallix_pam.session
       type: boolean
       ignore_missing: true
       ignore_failure: true
   - set:
+      tag: set_user_name_from_wallix_pam_user
       field: user.name
       copy_from: wallix_pam.user
       if: ctx.wallix_pam?.user != null && ctx.user?.name == null
   - set:
+      tag: set_user_target_name_from_wallix_pam_account
       field: user.target.name
       copy_from: wallix_pam.account
       if: ctx.wallix_pam?.account != null && ctx.user?.target?.name == null
   - append:
+      tag: append_event_category_iam
       field: event.category
       value: iam
       allow_duplicates: false
   - append:
+      tag: append_event_type_change
       field: event.type
       value: change
       allow_duplicates: false
       if: ctx.wallix_pam?.action == 'checkin' || ctx.wallix_pam?.action == 'checkout'
   - append:
+      tag: append_event_type_info
       field: event.type
       value: info
       allow_duplicates: false
       if: ctx.event?.type == null
   - set:
+      tag: set_event_action_from_wallix_pam_action
       field: event.action
       copy_from: wallix_pam.action
       if: ctx.wallix_pam?.action != null && ctx.event?.action == null
   - set:
+      tag: set_event_outcome_success
       field: event.outcome
       value: success
       if: ctx.wallix_pam?.result instanceof String && ctx.wallix_pam.result.toLowerCase().contains('successful')
   - set:
+      tag: set_event_outcome_failure
       field: event.outcome
       value: failure
       if: >-
         ctx.wallix_pam?.result instanceof String &&
         !ctx.wallix_pam.result.toLowerCase().contains('successful')
   - set:
+      tag: set_event_reason_from_wallix_pam_result
       field: event.reason
       copy_from: wallix_pam.result
       if: ctx.wallix_pam?.result != null && ctx.event?.reason == null
   - remove:
+      tag: remove_temporary_and_copied_fields
       field:
         - _tmp
         - wallix_pam.account
