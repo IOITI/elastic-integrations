@@ -299,7 +299,6 @@
                 ],
                 "kind": "event",
                 "original": "pam_env(sshd:session): deprecated reading of user environment enabled",
-                "outcome": "success",
                 "reason": "deprecated reading of user environment enabled",
                 "type": [
                     "info"
@@ -329,6 +328,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-30T13:42:01.000Z",
             "ecs": {
                 "version": "9.3.0"
             },
@@ -382,6 +382,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-30T13:41:03.000Z",
             "ecs": {
                 "version": "9.3.0"
             },
@@ -428,6 +429,112 @@
                 "module": "unix",
                 "pam_state": "closed",
                 "service": "cron"
+            }
+        },
+        {
+            "@timestamp": "2026-04-24T10:42:01.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "action": "authentication-failure",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "<38>2026-04-24T12:42:01+02:00 srv_wallix sshd[982960]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.0.2.1  user=user.name",
+                "outcome": "failure",
+                "type": [
+                    "info"
+                ]
+            },
+            "log": {
+                "syslog": {
+                    "appname": "sshd",
+                    "priority": 38,
+                    "procid": "982960"
+                }
+            },
+            "observer": {
+                "hostname": "srv_wallix",
+                "product": "Bastion",
+                "type": "bastion",
+                "vendor": "Wallix"
+            },
+            "process": {
+                "name": "sshd"
+            },
+            "related": {
+                "ip": [
+                    "192.0.2.1"
+                ],
+                "user": [
+                    "user.name"
+                ]
+            },
+            "source": {
+                "address": "192.0.2.1",
+                "ip": "192.0.2.1"
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "user": {
+                "name": "user.name"
+            },
+            "wallix_pam": {
+                "module": "unix",
+                "service": "sshd"
+            }
+        },
+        {
+            "@timestamp": "2026-04-24T10:42:05.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "action": "authentication-failure",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "<38>2026-04-24T12:42:05+02:00 srv_wallix sshd[982961]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.0.2.1",
+                "outcome": "failure",
+                "type": [
+                    "info"
+                ]
+            },
+            "log": {
+                "syslog": {
+                    "appname": "sshd",
+                    "priority": 38,
+                    "procid": "982961"
+                }
+            },
+            "observer": {
+                "hostname": "srv_wallix",
+                "product": "Bastion",
+                "type": "bastion",
+                "vendor": "Wallix"
+            },
+            "process": {
+                "name": "sshd"
+            },
+            "related": {
+                "ip": [
+                    "192.0.2.1"
+                ]
+            },
+            "source": {
+                "address": "192.0.2.1",
+                "ip": "192.0.2.1"
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "wallix_pam": {
+                "module": "unix",
+                "service": "sshd"
             }
         }
     ]

@@ -75,7 +75,7 @@ For integrations that support multiple input types, be sure to add steps for all
 */}}
 1. In Kibana, open **Management > Integrations** and add the **Wallix PAM** integration.
 2. Choose the input that matches your deployment: `UDP` for lightweight syslog delivery or `TCP` for connection-oriented delivery.
-3. Configure the listening host and port in the integration policy.
+3. Configure the listening host and port in the integration policy. The default host `localhost` only accepts connections from the agent host itself: set **Syslog Host** to the IP address of the interface that receives the Wallix PAM traffic, or to `0.0.0.0` to listen on all interfaces.
 4. On the Wallix PAM appliance, configure remote syslog forwarding to the Elastic Agent host and port.
 5. Enable the Wallix event categories you want to ingest, such as authentication, audit, vault, SSH proxy, RDP proxy, and session integrity events.
 6. Save the policy and assign it to the Elastic Agent that will receive the logs.
@@ -98,6 +98,7 @@ If applicable, links to the third-party software’s troubleshooting documentati
 */}}
 Common Wallix PAM troubleshooting topics include:
 * Syslog target host or port mismatches between the appliance and the Elastic Agent listener.
+* No events received while **Syslog Host** is left to `localhost`: the listener is then only reachable from the agent host.
 * Missing events because the Bastion is only forwarding a subset of categories.
 * Unexpected timestamps caused by appliance timezone settings or mixed syslog timestamp formats.
 * Unparsed fields when the appliance emits a log variation that is not yet handled by this package.

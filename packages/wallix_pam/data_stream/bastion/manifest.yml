@@ -6,6 +6,8 @@ streams:
       - name: syslog_host
         type: text
         title: Syslog Host
+        description: >-
+          Interface address the Elastic Agent listens on. The default `localhost` only accepts connections from the agent host itself; set it to the IP address of the interface that receives the Wallix PAM syslog traffic, or `0.0.0.0` to listen on all interfaces.
         multi: false
         required: true
         show_user: true
@@ -17,6 +19,15 @@ streams:
         required: true
         show_user: true
         default: 9514
+      - name: tz_offset
+        type: text
+        title: Timezone Offset
+        multi: false
+        required: false
+        show_user: true
+        default: UTC
+        description: >-
+          Timezone used to interpret timestamps that do not carry their own offset, such as RFC 3164 syslog headers or session integrity begin and end times. Acceptable formats are a canonical ID (for example "Europe/Paris") or an HH:mm offset (for example "+01:00"). Timestamps that include an offset, such as ISO 8601, are not affected.
       - name: tags
         type: text
         title: Tags
@@ -62,6 +73,8 @@ streams:
       - name: syslog_host
         type: text
         title: Syslog Host
+        description: >-
+          Interface address the Elastic Agent listens on. The default `localhost` only accepts connections from the agent host itself; set it to the IP address of the interface that receives the Wallix PAM syslog traffic, or `0.0.0.0` to listen on all interfaces.
         multi: false
         required: true
         show_user: true
@@ -73,6 +86,15 @@ streams:
         required: true
         show_user: true
         default: 9514
+      - name: tz_offset
+        type: text
+        title: Timezone Offset
+        multi: false
+        required: false
+        show_user: true
+        default: UTC
+        description: >-
+          Timezone used to interpret timestamps that do not carry their own offset, such as RFC 3164 syslog headers or session integrity begin and end times. Acceptable formats are a canonical ID (for example "Europe/Paris") or an HH:mm offset (for example "+01:00"). Timestamps that include an offset, such as ISO 8601, are not affected.
       - name: tags
         type: text
         title: Tags

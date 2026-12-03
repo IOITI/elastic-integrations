@@ -63,7 +63,7 @@ Elastic Agent is required to stream data from the syslog receiver and ship the d
 
 1. In Kibana, open **Management > Integrations** and add the **Wallix PAM** integration.
 2. Choose the input that matches your deployment: `UDP` for lightweight syslog delivery or `TCP` for connection-oriented delivery.
-3. Configure the listening host and port in the integration policy.
+3. Configure the listening host and port in the integration policy. The default host `localhost` only accepts connections from the agent host itself: set **Syslog Host** to the IP address of the interface that receives the Wallix PAM traffic, or to `0.0.0.0` to listen on all interfaces.
 4. On the Wallix PAM appliance, configure remote syslog forwarding to the Elastic Agent host and port.
 5. Enable the Wallix event categories you want to ingest, such as authentication, audit, vault, SSH proxy, RDP proxy, and session integrity events.
 6. Save the policy and assign it to the Elastic Agent that will receive the logs.
@@ -81,6 +81,7 @@ For help with Elastic ingest tools, check [Common problems](https://www.elastic.
 
 Common Wallix PAM troubleshooting topics include:
 * Syslog target host or port mismatches between the appliance and the Elastic Agent listener.
+* No events received while **Syslog Host** is left to `localhost`: the listener is then only reachable from the agent host.
 * Missing events because the Bastion is only forwarding a subset of categories.
 * Unexpected timestamps caused by appliance timezone settings or mixed syslog timestamp formats.
 * Unparsed fields when the appliance emits a log variation that is not yet handled by this package.
@@ -131,9 +132,9 @@ The `bastion` data stream provides authentication, audit, vault, proxy session, 
 | host.containerized | If the host is a container. | boolean |
 | host.os.build | OS build information. | keyword |
 | host.os.codename | OS codename, if any. | keyword |
-| input.type | Input type | keyword |
+| input.type | Input type. | keyword |
 | log.flags | Flags for the log file. | keyword |
-| log.offset | Log offset | long |
+| log.offset | Log offset. | long |
 | log.source.address | Source address from which the log event was read / sent from. | keyword |
 | log.syslog.appname | The device or application that originated the Syslog message, if available. | keyword |
 | log.syslog.priority | Syslog numeric priority of the event, if available. According to RFCs 5424 and 3164, the priority is 8 \* facility + severity. This number is therefore expected to contain a value between 0 and 191. | long |
@@ -217,33 +218,59 @@ An example event for `bastion` looks as following:
 
 ```json
 {
+    "@timestamp": "2026-04-22T17:40:01.000Z",
+    "agent": {
+        "ephemeral_id": "3e528bb4-5eb2-4449-b83a-21e5d98ca0cd",
+        "id": "355be949-c58d-4c07-81ec-f3ce339db9fa",
+        "name": "elastic-agent-79329",
+        "type": "filebeat",
+        "version": "9.5.6"
+    },
+    "data_stream": {
+        "dataset": "wallix_pam.bastion",
+        "namespace": "30963",
+        "type": "logs"
+    },
     "destination": {
-        "address": "192.0.2.1",
-        "ip": "192.0.2.1"
+        "address": "SrvName"
     },
     "ecs": {
         "version": "9.3.0"
     },
+    "elastic_agent": {
+        "id": "355be949-c58d-4c07-81ec-f3ce339db9fa",
+        "snapshot": false,
+        "version": "9.5.6"
+    },
     "event": {
         "action": "kbd-input",
+        "agent_id_status": "verified",
         "category": [
             "session"
         ],
+        "dataset": "wallix_pam.bastion",
+        "ingested": "2026-12-03T18:21:31Z",
         "kind": "event",
-        "original": "<14>2026-04-24T11:16:09+02:00 srv_wallix rdpproxy[658172]: [RDP Session] session_id=\"14778a68c391e847438224a99db1\" client_ip=\"192.0.2.1\" target_ip=\"192.0.2.1\" user=\"user.name@example.org\" device=\"SrvName\" service=\"RDP\" account=\"username@platform.example.org\" type=\"KBD_INPUT\" data=\"whis/<backspace>/<backspace>os/<backspace>is\"",
+        "module": "wallix_pam",
+        "original": "Apr 22 17:40:01 srv_wallix sshproxy[2731904]: [SSH Session] session_id=\"14778a68c391e847438224a99db1\" client_ip=\"192.0.2.1\" target_ip=\"SrvName\" user=\"user.name@example.org\" device=\"SrvName\" service=\"SSH\" account=\"easy\" type=\"KBD_INPUT\" data=\"systemctl daemon-relo<TAB>\"",
         "type": [
             "info"
         ]
     },
+    "input": {
+        "type": "tcp"
+    },
     "log": {
+        "source": {
+            "address": "192.168.112.3:43704"
+        },
         "syslog": {
-            "appname": "rdpproxy",
-            "priority": 14,
-            "procid": "658172"
+            "appname": "sshproxy",
+            "procid": "2731904"
         }
     },
     "network": {
-        "protocol": "rdp"
+        "protocol": "ssh"
     },
     "observer": {
         "hostname": "srv_wallix",
@@ -257,27 +284,29 @@ An example event for `bastion` looks as following:
         ],
         "user": [
             "user.name@example.org",
-            "username@platform.example.org"
+            "easy"
         ]
     },
     "service": {
-        "type": "rdp"
+        "type": "ssh"
     },
     "source": {
         "address": "192.0.2.1",
         "ip": "192.0.2.1"
     },
     "tags": [
-        "preserve_original_event"
+        "preserve_original_event",
+        "forwarded",
+        "wallix_pam-log"
     ],
     "user": {
         "name": "user.name@example.org",
         "target": {
-            "name": "username@platform.example.org"
+            "name": "easy"
         }
     },
     "wallix_pam": {
-        "data": "whis/<backspace>/<backspace>os/<backspace>is",
+        "data": "systemctl daemon-relo<TAB>",
         "device": "SrvName",
         "session_id": "14778a68c391e847438224a99db1",
         "type": "KBD_INPUT"

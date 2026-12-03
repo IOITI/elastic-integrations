@@ -2,11 +2,13 @@
 description: Parse Wallix PAM session integrity events
 processors:
   - grok:
+      tag: grok_message
       field: message
       patterns:
         - '^\[sessionintegrity\] %{GREEDYDATA:_tmp.kv}$'
       ignore_failure: true
   - kv:
+      tag: kv_tmp_kv
       field: _tmp.kv
       field_split: ' (?=(?:[^"]*"[^"]*")*[^"]*$)(?=[A-Za-z_][A-Za-z0-9_]*=)'
       value_split: '='
@@ -14,37 +16,58 @@ processors:
       trim_value: '"'
       ignore_missing: true
       ignore_failure: true
+  - grok:
+      tag: grok_wallix_pam_user_client_ip
+      description: Split a user value such as user@domain@client_ip into the user name and the client IP.
+      field: wallix_pam.user
+      patterns:
+        - '^%{DATA:user.name}@%{IP:source.ip}$'
+      ignore_failure: true
+      if: ctx.wallix_pam?.user instanceof String
   - set:
+      tag: set_source_address_from_source_ip
+      field: source.address
+      copy_from: source.ip
+      if: ctx.source?.ip != null && ctx.source?.address == null
+  - set:
+      tag: set_user_name_from_wallix_pam_user
       field: user.name
       copy_from: wallix_pam.user
       if: ctx.wallix_pam?.user != null && ctx.user?.name == null
   - grok:
+      tag: grok_wallix_pam_target
       field: wallix_pam.target
       patterns:
         - '^(?:[^@]+@){1,2}(?<destination.address>[^:]+):%{GREEDYDATA:_tmp.target_service}$'
       ignore_failure: true
       if: ctx.wallix_pam?.target instanceof String
   - grok:
+      tag: grok_destination_address
       field: destination.address
       patterns:
         - '^%{IP:destination.ip}$'
       ignore_failure: true
       if: ctx.destination?.address != null
   - date:
+      tag: date_wallix_pam_begin_to_event_start
       field: wallix_pam.begin
       target_field: event.start
       formats:
         - yyyy-MM-dd HH:mm:ss
+      timezone: '{{{_conf.tz_offset}}}'
       ignore_failure: true
       if: ctx.wallix_pam?.begin != null
   - date:
+      tag: date_wallix_pam_end_to_event_end
       field: wallix_pam.end
       target_field: event.end
       formats:
         - yyyy-MM-dd HH:mm:ss
+      timezone: '{{{_conf.tz_offset}}}'
       ignore_failure: true
       if: ctx.wallix_pam?.end != null
   - script:
+      tag: script_compute_event_duration
       lang: painless
       if: ctx.event?.start != null && ctx.event?.end != null
       source: |
@@ -52,38 +75,47 @@ processors:
         long end = ZonedDateTime.parse(ctx.event.end).toInstant().toEpochMilli();
         ctx.event.duration = Math.max(end - start, 0L) * 1000000L;
   - append:
+      tag: append_event_category_session
       field: event.category
       value: session
       allow_duplicates: false
   - append:
+      tag: append_event_type_end
       field: event.type
       value: end
       allow_duplicates: false
   - set:
+      tag: set_event_action_session_integrity
       field: event.action
       value: session-integrity
       if: ctx.event?.action == null
   - set:
+      tag: set_event_outcome_success
       field: event.outcome
       value: success
       if: ctx.wallix_pam?.status == 'OK'
   - set:
+      tag: set_event_outcome_failure
       field: event.outcome
       value: failure
       if: ctx.wallix_pam?.status == 'failed'
   - set:
+      tag: set_network_protocol_ssh
       field: network.protocol
       value: ssh
       if: ctx.wallix_pam?.type instanceof String && ctx.wallix_pam.type.contains('SSH')
   - set:
+      tag: set_network_protocol_rdp
       field: network.protocol
       value: rdp
       if: ctx.wallix_pam?.type == 'RDP'
   - set:
+      tag: set_service_type_from_network_protocol
       field: service.type
       copy_from: network.protocol
       if: ctx.network?.protocol != null && ctx.service?.type == null
   - remove:
+      tag: remove_temporary_and_copied_fields
       field:
         - _tmp
         - wallix_pam.user

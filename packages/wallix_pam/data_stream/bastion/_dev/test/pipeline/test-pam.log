@@ -7,3 +7,5 @@ pam_unix(systemd-user:session): session closed for user user1
 pam_env(sshd:session): deprecated reading of user environment enabled
 <86>2026-04-30T15:42:01+02:00 srv_wallix CRON[2361712]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
 <86>2026-04-30T15:41:03+02:00 srv_wallix CRON[2361586]: pam_unix(cron:session): session closed for user root
+<38>2026-04-24T12:42:01+02:00 srv_wallix sshd[982960]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.0.2.1  user=user.name
+<38>2026-04-24T12:42:05+02:00 srv_wallix sshd[982961]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.0.2.1

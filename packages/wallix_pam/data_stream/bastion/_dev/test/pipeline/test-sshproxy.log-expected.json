@@ -104,6 +104,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-24T12:08:31.000Z",
             "ecs": {
                 "version": "9.3.0"
             },
@@ -150,8 +151,9 @@
             }
         },
         {
+            "@timestamp": "2026-04-24T12:08:39.000Z",
             "destination": {
-                "address": "Interactive@SrvName:SSH:TER_WAL_ADM"
+                "address": "SrvName"
             },
             "ecs": {
                 "version": "9.3.0"
@@ -197,6 +199,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-24T11:21:35.000Z",
             "destination": {
                 "address": "SrvName"
             },
@@ -210,7 +213,7 @@
                     "authentication"
                 ],
                 "kind": "event",
-                "original": "Apr 24 11:21:35 srv_wallix sshproxy[3108464]: [SSH Session] session_id=\"14778a68c391e847438224a99db1\" client_ip=\"192.0.2.1\" target_ip=\"SrvName\" user=\"user.name@example.org\" device=\"SrvName\" service=\"SSH\" account=\"cirprotec\" type=\"CONNECTION_FAILED\"",
+                "original": "Apr 24 11:21:35 srv_wallix sshproxy[3108464]: [SSH Session] session_id=\"14778a68c391e847438224a99db1\" client_ip=\"192.0.2.1\" target_ip=\"SrvName\" user=\"user.name@example.org\" device=\"SrvName\" service=\"SSH\" account=\"user02\" type=\"CONNECTION_FAILED\"",
                 "outcome": "failure",
                 "type": [
                     "end"
@@ -237,7 +240,7 @@
                 ],
                 "user": [
                     "user.name@example.org",
-                    "cirprotec"
+                    "user02"
                 ]
             },
             "service": {
@@ -253,7 +256,7 @@
             "user": {
                 "name": "user.name@example.org",
                 "target": {
-                    "name": "cirprotec"
+                    "name": "user02"
                 }
             },
             "wallix_pam": {
@@ -263,6 +266,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-23T09:57:20.000Z",
             "ecs": {
                 "version": "9.3.0"
             },
@@ -314,6 +318,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-22T18:28:47.000Z",
             "destination": {
                 "address": "SrvName"
             },
@@ -379,6 +384,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-22T18:29:20.000Z",
             "destination": {
                 "address": "SrvName"
             },
@@ -444,6 +450,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-22T17:40:01.000Z",
             "destination": {
                 "address": "SrvName"
             },
@@ -509,6 +516,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-24T15:28:09.000Z",
             "destination": {
                 "address": "example.com"
             },
@@ -518,7 +526,6 @@
             "event": {
                 "action": "sftp-event",
                 "category": [
-                    "session",
                     "file"
                 ],
                 "kind": "event",
@@ -577,6 +584,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-24T09:14:25.000Z",
             "destination": {
                 "address": "example.net"
             },
@@ -586,7 +594,6 @@
             "event": {
                 "action": "sftp-event",
                 "category": [
-                    "session",
                     "file"
                 ],
                 "kind": "event",

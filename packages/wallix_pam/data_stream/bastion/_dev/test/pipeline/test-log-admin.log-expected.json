@@ -87,6 +87,7 @@
             "wallix_pam": {}
         },
         {
+            "@timestamp": "2026-04-30T13:42:02.000Z",
             "ecs": {
                 "version": "9.3.0"
             },
@@ -137,6 +138,7 @@
             "wallix_pam": {}
         },
         {
+            "@timestamp": "2026-04-24T10:40:04.000Z",
             "ecs": {
                 "version": "9.3.0"
             },
@@ -146,7 +148,7 @@
                     "authentication"
                 ],
                 "kind": "event",
-                "original": "<38>2026-04-24T12:40:04+02:00 srv_wallix sshd[982912]: Accepted publickey for user.name from 192.0.2.1 port 56140 ssh2: RSA SHA256:BvzU+ugn+6ueGN9IxW5Ekqza4c1ds88VUGKfXJLWEmKc",
+                "original": "<38>2026-04-24T12:40:04+02:00 srv_wallix sshd[982912]: Accepted publickey for user.name from 192.0.2.1 port 56140 ssh2: RSA SHA256:xrl+Kd2K3udxtp3YCY5XPYLG6gCwa7m/7KfIWWWicmY",
                 "outcome": "success",
                 "type": [
                     "start"
@@ -184,11 +186,12 @@
                 "name": "user.name"
             },
             "wallix_pam": {
-                "infos": "ssh2: RSA SHA256:BvzU+ugn+6ueGN9IxW5Ekqza4c1ds88VUGKfXJLWEmKc",
+                "infos": "ssh2: RSA SHA256:xrl+Kd2K3udxtp3YCY5XPYLG6gCwa7m/7KfIWWWicmY",
                 "method": "publickey"
             }
         },
         {
+            "@timestamp": "2026-04-30T13:55:03.000Z",
             "ecs": {
                 "version": "9.3.0"
             },
@@ -233,6 +236,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-30T13:55:03.000Z",
             "ecs": {
                 "version": "9.3.0"
             },
@@ -277,6 +281,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-30T13:54:14.000Z",
             "ecs": {
                 "version": "9.3.0"
             },
@@ -314,6 +319,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-30T13:50:05.000Z",
             "ecs": {
                 "version": "9.3.0"
             },
@@ -349,6 +355,301 @@
                 "infos": "Waiting for processes to exit.",
                 "session_id": "233741"
             }
+        },
+        {
+            "@timestamp": "2026-04-24T10:41:10.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "action": "ssh-password-accept",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "<38>2026-04-24T12:41:10+02:00 srv_wallix sshd[982950]: Accepted password for user.name from 192.0.2.1 port 56141 ssh2",
+                "outcome": "success",
+                "type": [
+                    "start"
+                ]
+            },
+            "log": {
+                "syslog": {
+                    "appname": "sshd",
+                    "priority": 38,
+                    "procid": "982950"
+                }
+            },
+            "observer": {
+                "hostname": "srv_wallix",
+                "product": "Bastion",
+                "type": "bastion",
+                "vendor": "Wallix"
+            },
+            "related": {
+                "ip": [
+                    "192.0.2.1"
+                ],
+                "user": [
+                    "user.name"
+                ]
+            },
+            "source": {
+                "ip": "192.0.2.1",
+                "port": 56141
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "user": {
+                "name": "user.name"
+            },
+            "wallix_pam": {
+                "infos": "ssh2",
+                "method": "password"
+            }
+        },
+        {
+            "@timestamp": "2026-04-24T10:41:12.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "action": "ssh-password-failed",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "<38>2026-04-24T12:41:12+02:00 srv_wallix sshd[982951]: Failed password for user.name from 192.0.2.1 port 56142 ssh2",
+                "outcome": "failure",
+                "type": [
+                    "info"
+                ]
+            },
+            "log": {
+                "syslog": {
+                    "appname": "sshd",
+                    "priority": 38,
+                    "procid": "982951"
+                }
+            },
+            "observer": {
+                "hostname": "srv_wallix",
+                "product": "Bastion",
+                "type": "bastion",
+                "vendor": "Wallix"
+            },
+            "related": {
+                "ip": [
+                    "192.0.2.1"
+                ],
+                "user": [
+                    "user.name"
+                ]
+            },
+            "source": {
+                "ip": "192.0.2.1",
+                "port": 56142
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "user": {
+                "name": "user.name"
+            },
+            "wallix_pam": {
+                "infos": "ssh2",
+                "method": "password"
+            }
+        },
+        {
+            "@timestamp": "2026-04-24T10:41:14.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "action": "ssh-password-failed",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "<38>2026-04-24T12:41:14+02:00 srv_wallix sshd[982952]: Failed password for invalid user baduser from 192.0.2.1 port 56143 ssh2",
+                "outcome": "failure",
+                "type": [
+                    "info"
+                ]
+            },
+            "log": {
+                "syslog": {
+                    "appname": "sshd",
+                    "priority": 38,
+                    "procid": "982952"
+                }
+            },
+            "observer": {
+                "hostname": "srv_wallix",
+                "product": "Bastion",
+                "type": "bastion",
+                "vendor": "Wallix"
+            },
+            "related": {
+                "ip": [
+                    "192.0.2.1"
+                ],
+                "user": [
+                    "baduser"
+                ]
+            },
+            "source": {
+                "ip": "192.0.2.1",
+                "port": 56143
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "user": {
+                "name": "baduser"
+            },
+            "wallix_pam": {
+                "infos": "ssh2",
+                "method": "password"
+            }
+        },
+        {
+            "@timestamp": "2026-04-24T10:41:15.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "action": "ssh-invalid-user",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "<38>2026-04-24T12:41:15+02:00 srv_wallix sshd[982952]: Invalid user baduser from 192.0.2.1 port 56143",
+                "outcome": "failure",
+                "type": [
+                    "info"
+                ]
+            },
+            "log": {
+                "syslog": {
+                    "appname": "sshd",
+                    "priority": 38,
+                    "procid": "982952"
+                }
+            },
+            "observer": {
+                "hostname": "srv_wallix",
+                "product": "Bastion",
+                "type": "bastion",
+                "vendor": "Wallix"
+            },
+            "related": {
+                "ip": [
+                    "192.0.2.1"
+                ],
+                "user": [
+                    "baduser"
+                ]
+            },
+            "source": {
+                "ip": "192.0.2.1",
+                "port": 56143
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "user": {
+                "name": "baduser"
+            },
+            "wallix_pam": {}
+        },
+        {
+            "@timestamp": "2026-04-24T10:41:16.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "action": "ssh-keyboard-interactive-pam-accept",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "<38>2026-04-24T12:41:16+02:00 srv_wallix sshd[982953]: Accepted keyboard-interactive/pam for user.name from 192.0.2.1 port 56144 ssh2",
+                "outcome": "success",
+                "type": [
+                    "start"
+                ]
+            },
+            "log": {
+                "syslog": {
+                    "appname": "sshd",
+                    "priority": 38,
+                    "procid": "982953"
+                }
+            },
+            "observer": {
+                "hostname": "srv_wallix",
+                "product": "Bastion",
+                "type": "bastion",
+                "vendor": "Wallix"
+            },
+            "related": {
+                "ip": [
+                    "192.0.2.1"
+                ],
+                "user": [
+                    "user.name"
+                ]
+            },
+            "source": {
+                "ip": "192.0.2.1",
+                "port": 56144
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "user": {
+                "name": "user.name"
+            },
+            "wallix_pam": {
+                "infos": "ssh2",
+                "method": "keyboard-interactive/pam"
+            }
+        },
+        {
+            "@timestamp": "2026-04-24T10:41:18.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "<38>2026-04-24T12:41:18+02:00 srv_wallix sshd[982953]: Connection closed by authenticating user user.name 192.0.2.1 port 56144 [preauth]",
+                "type": [
+                    "info"
+                ]
+            },
+            "log": {
+                "syslog": {
+                    "appname": "sshd",
+                    "priority": 38,
+                    "procid": "982953"
+                }
+            },
+            "observer": {
+                "hostname": "srv_wallix",
+                "product": "Bastion",
+                "type": "bastion",
+                "vendor": "Wallix"
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "wallix_pam": {}
         }
     ]
 }
