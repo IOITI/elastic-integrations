@@ -6,3 +6,9 @@ root : TTY=unknown ; PWD=/root ; USER=user1 ; COMMAND=/opt/wab/bin/WABCleanAppro
 <30>2026-04-30T15:55:03+02:00 srv_wallix systemd[1]: Started session-233752.scope - Session 233752 of User root.
 <46>2026-04-30T15:54:14+02:00 srv_wallix WAB(wabwatchdog.monitor)[1738]: [WABWATCHDOG] WALLIX Bastion services running status... OK!
 <38>2026-04-30T15:50:05+02:00 srv_wallix systemd-logind[831]: Session 233741 logged out. Waiting for processes to exit.
+<38>2026-04-24T12:41:10+02:00 srv_wallix sshd[982950]: Accepted password for user.name from 192.0.2.1 port 56141 ssh2
+<38>2026-04-24T12:41:12+02:00 srv_wallix sshd[982951]: Failed password for user.name from 192.0.2.1 port 56142 ssh2
+<38>2026-04-24T12:41:14+02:00 srv_wallix sshd[982952]: Failed password for invalid user baduser from 192.0.2.1 port 56143 ssh2
+<38>2026-04-24T12:41:15+02:00 srv_wallix sshd[982952]: Invalid user baduser from 192.0.2.1 port 56143
+<38>2026-04-24T12:41:16+02:00 srv_wallix sshd[982953]: Accepted keyboard-interactive/pam for user.name from 192.0.2.1 port 56144 ssh2
+<38>2026-04-24T12:41:18+02:00 srv_wallix sshd[982953]: Connection closed by authenticating user user.name 192.0.2.1 port 56144 [preauth]
