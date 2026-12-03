@@ -133,6 +133,7 @@ processors:
   - script:
       lang: painless
       if: ctx.wallix_pam?.duration instanceof String || ctx.wallix_pam?.total != null
+      ignore_failure: true
       source: |
         if (ctx.wallix_pam.duration instanceof String) {
           String[] parts = ctx.wallix_pam.duration.splitOnToken(':');
