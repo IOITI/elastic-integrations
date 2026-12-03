@@ -217,33 +217,59 @@ An example event for `bastion` looks as following:
 
 ```json
 {
+    "@timestamp": "2026-04-22T17:40:01.000Z",
+    "agent": {
+        "ephemeral_id": "3e528bb4-5eb2-4449-b83a-21e5d98ca0cd",
+        "id": "355be949-c58d-4c07-81ec-f3ce339db9fa",
+        "name": "elastic-agent-79329",
+        "type": "filebeat",
+        "version": "9.5.6"
+    },
+    "data_stream": {
+        "dataset": "wallix_pam.bastion",
+        "namespace": "30963",
+        "type": "logs"
+    },
     "destination": {
-        "address": "192.0.2.1",
-        "ip": "192.0.2.1"
+        "address": "SrvName"
     },
     "ecs": {
         "version": "9.3.0"
     },
+    "elastic_agent": {
+        "id": "355be949-c58d-4c07-81ec-f3ce339db9fa",
+        "snapshot": false,
+        "version": "9.5.6"
+    },
     "event": {
         "action": "kbd-input",
+        "agent_id_status": "verified",
         "category": [
             "session"
         ],
+        "dataset": "wallix_pam.bastion",
+        "ingested": "2026-12-03T18:21:31Z",
         "kind": "event",
-        "original": "<14>2026-04-24T11:16:09+02:00 srv_wallix rdpproxy[658172]: [RDP Session] session_id=\"14778a68c391e847438224a99db1\" client_ip=\"192.0.2.1\" target_ip=\"192.0.2.1\" user=\"user.name@example.org\" device=\"SrvName\" service=\"RDP\" account=\"username@platform.example.org\" type=\"KBD_INPUT\" data=\"whis/<backspace>/<backspace>os/<backspace>is\"",
+        "module": "wallix_pam",
+        "original": "Apr 22 17:40:01 srv_wallix sshproxy[2731904]: [SSH Session] session_id=\"14778a68c391e847438224a99db1\" client_ip=\"192.0.2.1\" target_ip=\"SrvName\" user=\"user.name@example.org\" device=\"SrvName\" service=\"SSH\" account=\"easy\" type=\"KBD_INPUT\" data=\"systemctl daemon-relo<TAB>\"",
         "type": [
             "info"
         ]
     },
+    "input": {
+        "type": "tcp"
+    },
     "log": {
+        "source": {
+            "address": "192.168.112.3:43704"
+        },
         "syslog": {
-            "appname": "rdpproxy",
-            "priority": 14,
-            "procid": "658172"
+            "appname": "sshproxy",
+            "procid": "2731904"
         }
     },
     "network": {
-        "protocol": "rdp"
+        "protocol": "ssh"
     },
     "observer": {
         "hostname": "srv_wallix",
@@ -257,27 +283,29 @@ An example event for `bastion` looks as following:
         ],
         "user": [
             "user.name@example.org",
-            "username@platform.example.org"
+            "easy"
         ]
     },
     "service": {
-        "type": "rdp"
+        "type": "ssh"
     },
     "source": {
         "address": "192.0.2.1",
         "ip": "192.0.2.1"
     },
     "tags": [
-        "preserve_original_event"
+        "preserve_original_event",
+        "forwarded",
+        "wallix_pam-log"
     ],
     "user": {
         "name": "user.name@example.org",
         "target": {
-            "name": "username@platform.example.org"
+            "name": "easy"
         }
     },
     "wallix_pam": {
-        "data": "whis/<backspace>/<backspace>os/<backspace>is",
+        "data": "systemctl daemon-relo<TAB>",
         "device": "SrvName",
         "session_id": "14778a68c391e847438224a99db1",
         "type": "KBD_INPUT"
