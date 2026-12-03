@@ -104,6 +104,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-24T12:08:31.000Z",
             "ecs": {
                 "version": "9.3.0"
             },
@@ -150,6 +151,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-24T12:08:39.000Z",
             "destination": {
                 "address": "SrvName"
             },
@@ -197,6 +199,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-24T11:21:35.000Z",
             "destination": {
                 "address": "SrvName"
             },
@@ -263,6 +266,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-23T09:57:20.000Z",
             "ecs": {
                 "version": "9.3.0"
             },
@@ -314,6 +318,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-22T18:28:47.000Z",
             "destination": {
                 "address": "SrvName"
             },
@@ -379,6 +384,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-22T18:29:20.000Z",
             "destination": {
                 "address": "SrvName"
             },
@@ -444,6 +450,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-22T17:40:01.000Z",
             "destination": {
                 "address": "SrvName"
             },
@@ -509,6 +516,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-24T15:28:09.000Z",
             "destination": {
                 "address": "example.com"
             },
@@ -577,6 +585,7 @@
             }
         },
         {
+            "@timestamp": "2026-04-24T09:14:25.000Z",
             "destination": {
                 "address": "example.net"
             },
