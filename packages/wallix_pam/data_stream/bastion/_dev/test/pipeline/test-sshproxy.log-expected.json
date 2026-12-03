@@ -210,7 +210,7 @@
                     "authentication"
                 ],
                 "kind": "event",
-                "original": "Apr 24 11:21:35 srv_wallix sshproxy[3108464]: [SSH Session] session_id=\"14778a68c391e847438224a99db1\" client_ip=\"192.0.2.1\" target_ip=\"SrvName\" user=\"user.name@example.org\" device=\"SrvName\" service=\"SSH\" account=\"cirprotec\" type=\"CONNECTION_FAILED\"",
+                "original": "Apr 24 11:21:35 srv_wallix sshproxy[3108464]: [SSH Session] session_id=\"14778a68c391e847438224a99db1\" client_ip=\"192.0.2.1\" target_ip=\"SrvName\" user=\"user.name@example.org\" device=\"SrvName\" service=\"SSH\" account=\"user02\" type=\"CONNECTION_FAILED\"",
                 "outcome": "failure",
                 "type": [
                     "end"
@@ -237,7 +237,7 @@
                 ],
                 "user": [
                     "user.name@example.org",
-                    "cirprotec"
+                    "user02"
                 ]
             },
             "service": {
@@ -253,7 +253,7 @@
             "user": {
                 "name": "user.name@example.org",
                 "target": {
-                    "name": "cirprotec"
+                    "name": "user02"
                 }
             },
             "wallix_pam": {

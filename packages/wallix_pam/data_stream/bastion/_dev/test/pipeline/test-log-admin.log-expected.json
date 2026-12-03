@@ -146,7 +146,7 @@
                     "authentication"
                 ],
                 "kind": "event",
-                "original": "<38>2026-04-24T12:40:04+02:00 srv_wallix sshd[982912]: Accepted publickey for user.name from 192.0.2.1 port 56140 ssh2: RSA SHA256:BvzU+ugn+6ueGN9IxW5Ekqza4c1ds88VUGKfXJLWEmKc",
+                "original": "<38>2026-04-24T12:40:04+02:00 srv_wallix sshd[982912]: Accepted publickey for user.name from 192.0.2.1 port 56140 ssh2: RSA SHA256:xrl+Kd2K3udxtp3YCY5XPYLG6gCwa7m/7KfIWWWicmY",
                 "outcome": "success",
                 "type": [
                     "start"
@@ -184,7 +184,7 @@
                 "name": "user.name"
             },
             "wallix_pam": {
-                "infos": "ssh2: RSA SHA256:BvzU+ugn+6ueGN9IxW5Ekqza4c1ds88VUGKfXJLWEmKc",
+                "infos": "ssh2: RSA SHA256:xrl+Kd2K3udxtp3YCY5XPYLG6gCwa7m/7KfIWWWicmY",
                 "method": "publickey"
             }
         },
