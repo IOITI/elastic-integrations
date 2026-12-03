@@ -8,8 +8,39 @@ processors:
         - '^pam_%{GREEDYDATA:wallix_pam.module}\(%{DATA:wallix_pam.service}:session\): session %{WORD:wallix_pam.pam_state} for user %{DATA:wallix_pam.user}(?:\(uid=%{INT:wallix_pam.uid}\))?(?: by \(uid=%{INT:wallix_pam.by_uid}\))?$'
         - '^pam_%{GREEDYDATA:wallix_pam.module}\(%{DATA:wallix_pam.service}:session\): %{GREEDYDATA:wallix_pam.infos}$'
         - '^session %{WORD:wallix_pam.pam_state} for user %{DATA:wallix_pam.user}(?:\(uid=%{INT:wallix_pam.uid}\))?(?: by \(uid=%{INT:wallix_pam.by_uid}\))?$'
+        - '^pam_%{DATA:wallix_pam.module}\(%{DATA:wallix_pam.service}:auth\): authentication failure; %{GREEDYDATA:_tmp.pam_kv}$'
         - '^%{GREEDYDATA:wallix_pam.infos}$'
       ignore_failure: true
+  - set:
+      tag: set_tmp_pam_auth_failure
+      field: _tmp.pam_auth_failure
+      value: true
+      if: ctx._tmp?.pam_kv != null
+  - kv:
+      tag: kv_tmp_pam_kv
+      field: _tmp.pam_kv
+      field_split: ' +'
+      value_split: '='
+      target_field: _tmp.pam
+      ignore_missing: true
+      ignore_failure: true
+  - set:
+      tag: set_wallix_pam_user_from_tmp_pam_user
+      field: wallix_pam.user
+      copy_from: _tmp.pam.user
+      if: ctx._tmp?.pam?.user instanceof String && ctx._tmp.pam.user != '' && ctx.wallix_pam?.user == null
+  - grok:
+      tag: grok_tmp_pam_rhost
+      field: _tmp.pam.rhost
+      patterns:
+        - '^%{IP:source.ip}$'
+      ignore_failure: true
+      if: ctx._tmp?.pam?.rhost instanceof String && ctx._tmp.pam.rhost != ''
+  - set:
+      tag: set_source_address_from_source_ip
+      field: source.address
+      copy_from: source.ip
+      if: ctx.source?.ip != null && ctx.source?.address == null
   - grok:
       tag: grok_log_syslog_appname
       field: log.syslog.appname
@@ -71,6 +102,11 @@ processors:
       value: end
       allow_duplicates: false
       if: ctx.wallix_pam?.pam_state == 'closed'
+  - set:
+      tag: set_event_action_authentication_failure
+      field: event.action
+      value: authentication-failure
+      if: ctx._tmp?.pam_auth_failure == true && ctx.event?.action == null
   - append:
       tag: append_event_type_info
       field: event.type
@@ -82,6 +118,11 @@ processors:
       field: event.outcome
       value: success
       if: ctx.event?.outcome == null && (ctx.wallix_pam?.pam_state == 'opened' || ctx.wallix_pam?.pam_state == 'closed')
+  - set:
+      tag: set_event_outcome_failure
+      field: event.outcome
+      value: failure
+      if: ctx._tmp?.pam_auth_failure == true
   - set:
       tag: set_event_reason_from_wallix_pam_infos
       field: event.reason
