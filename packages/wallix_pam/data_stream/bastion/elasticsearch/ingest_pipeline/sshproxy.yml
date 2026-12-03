@@ -180,6 +180,7 @@ processors:
       field: event.category
       value: session
       allow_duplicates: false
+      if: ctx.wallix_pam?.type != 'SFTP_EVENT'
   - append:
       tag: append_event_category_authentication
       field: event.category

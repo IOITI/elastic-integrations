@@ -526,7 +526,6 @@
             "event": {
                 "action": "sftp-event",
                 "category": [
-                    "session",
                     "file"
                 ],
                 "kind": "event",
@@ -595,7 +594,6 @@
             "event": {
                 "action": "sftp-event",
                 "category": [
-                    "session",
                     "file"
                 ],
                 "kind": "event",

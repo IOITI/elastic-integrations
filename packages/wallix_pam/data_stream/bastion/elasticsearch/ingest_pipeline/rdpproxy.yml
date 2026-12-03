@@ -155,6 +155,7 @@ processors:
       field: event.category
       value: session
       allow_duplicates: false
+      if: ctx.wallix_pam?.type != 'CB_COPYING_PASTING_FILE_FROM_REMOTE_SESSION'
   - append:
       tag: append_event_category_process
       field: event.category

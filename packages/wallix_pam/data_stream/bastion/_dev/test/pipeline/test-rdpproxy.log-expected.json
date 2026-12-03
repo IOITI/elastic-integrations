@@ -226,7 +226,6 @@
             "event": {
                 "action": "cb-copying-pasting-file-from-remote-session",
                 "category": [
-                    "session",
                     "file"
                 ],
                 "kind": "event",
