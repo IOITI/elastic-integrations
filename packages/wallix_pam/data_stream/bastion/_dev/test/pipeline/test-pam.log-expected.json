@@ -299,7 +299,6 @@
                 ],
                 "kind": "event",
                 "original": "pam_env(sshd:session): deprecated reading of user environment enabled",
-                "outcome": "success",
                 "reason": "deprecated reading of user environment enabled",
                 "type": [
                     "info"

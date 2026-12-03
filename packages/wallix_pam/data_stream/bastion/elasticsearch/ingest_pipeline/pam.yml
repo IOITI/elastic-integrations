@@ -67,7 +67,7 @@ processors:
   - set:
       field: event.outcome
       value: success
-      if: ctx.event?.outcome == null
+      if: ctx.event?.outcome == null && (ctx.wallix_pam?.pam_state == 'opened' || ctx.wallix_pam?.pam_state == 'closed')
   - set:
       field: event.reason
       copy_from: wallix_pam.infos
