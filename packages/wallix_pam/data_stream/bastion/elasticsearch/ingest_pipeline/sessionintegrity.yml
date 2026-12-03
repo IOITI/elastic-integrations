@@ -16,6 +16,19 @@ processors:
       trim_value: '"'
       ignore_missing: true
       ignore_failure: true
+  - grok:
+      tag: grok_wallix_pam_user_client_ip
+      description: Split a user value such as user@domain@client_ip into the user name and the client IP.
+      field: wallix_pam.user
+      patterns:
+        - '^%{DATA:user.name}@%{IP:source.ip}$'
+      ignore_failure: true
+      if: ctx.wallix_pam?.user instanceof String
+  - set:
+      tag: set_source_address_from_source_ip
+      field: source.address
+      copy_from: source.ip
+      if: ctx.source?.ip != null && ctx.source?.address == null
   - set:
       tag: set_user_name_from_wallix_pam_user
       field: user.name

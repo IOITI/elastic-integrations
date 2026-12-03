@@ -94,18 +94,25 @@
                 "vendor": "Wallix"
             },
             "related": {
+                "ip": [
+                    "192.0.2.1"
+                ],
                 "user": [
-                    "user.name@example.org@192.0.2.1"
+                    "user.name@example.org"
                 ]
             },
             "service": {
                 "type": "rdp"
             },
+            "source": {
+                "address": "192.0.2.1",
+                "ip": "192.0.2.1"
+            },
             "tags": [
                 "preserve_original_event"
             ],
             "user": {
-                "name": "user.name@example.org@192.0.2.1"
+                "name": "user.name@example.org"
             },
             "wallix_pam": {
                 "begin": "2026-04-24 08:43:50",
