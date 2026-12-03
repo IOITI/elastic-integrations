@@ -41,6 +41,7 @@ processors:
       target_field: event.start
       formats:
         - yyyy-MM-dd HH:mm:ss
+      timezone: '{{{_conf.tz_offset}}}'
       ignore_failure: true
       if: ctx.wallix_pam?.begin != null
   - date:
@@ -49,6 +50,7 @@ processors:
       target_field: event.end
       formats:
         - yyyy-MM-dd HH:mm:ss
+      timezone: '{{{_conf.tz_offset}}}'
       ignore_failure: true
       if: ctx.wallix_pam?.end != null
   - script:

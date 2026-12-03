@@ -17,6 +17,15 @@ streams:
         required: true
         show_user: true
         default: 9514
+      - name: tz_offset
+        type: text
+        title: Timezone Offset
+        multi: false
+        required: false
+        show_user: true
+        default: UTC
+        description: >-
+          Timezone used to interpret timestamps that do not carry their own offset, such as RFC 3164 syslog headers or session integrity begin and end times. Acceptable formats are a canonical ID (for example "Europe/Paris") or an HH:mm offset (for example "+01:00"). Timestamps that include an offset, such as ISO 8601, are not affected.
       - name: tags
         type: text
         title: Tags
@@ -73,6 +82,15 @@ streams:
         required: true
         show_user: true
         default: 9514
+      - name: tz_offset
+        type: text
+        title: Timezone Offset
+        multi: false
+        required: false
+        show_user: true
+        default: UTC
+        description: >-
+          Timezone used to interpret timestamps that do not carry their own offset, such as RFC 3164 syslog headers or session integrity begin and end times. Acceptable formats are a canonical ID (for example "Europe/Paris") or an HH:mm offset (for example "+01:00"). Timestamps that include an offset, such as ISO 8601, are not affected.
       - name: tags
         type: text
         title: Tags

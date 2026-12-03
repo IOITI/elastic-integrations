@@ -51,6 +51,11 @@ processors:
       if: >-
         ctx.message instanceof String &&
         ctx.message.trim().length() == 0
+  - set:
+      tag: set_conf_tz_offset_utc
+      field: _conf.tz_offset
+      value: UTC
+      override: false
   - date:
       tag: date_tmp_timestamp_to_at_timestamp
       field: _tmp.timestamp
@@ -61,6 +66,7 @@ processors:
         - MMM d HH:mm:ss
         - MMM  d HH:mm:ss
       locale: en
+      timezone: '{{{_conf.tz_offset}}}'
       ignore_failure: true
       if: ctx._tmp?.timestamp != null
   - grok:
@@ -201,6 +207,7 @@ processors:
       tag: remove_temporary_fields
       field:
         - _tmp
+        - _conf
         - wallix_pam.family
         - message
       ignore_missing: true
