@@ -79,10 +79,14 @@ processors:
       field: destination.address
       copy_from: wallix_pam.target_ip
       if: ctx.wallix_pam?.target_ip != null && ctx.destination?.address == null
-  - set:
-      field: destination.address
-      copy_from: wallix_pam.target
-      if: ctx.wallix_pam?.target != null && ctx.destination?.address == null
+  - grok:
+      description: Extract the device name from a Wallix target such as account@device:service:authorization.
+      field: wallix_pam.target
+      patterns:
+        - '^(?:[^@]+@){1,2}(?<destination.address>[^:]+)(?::%{GREEDYDATA:_tmp.target_service})?$'
+        - '^(?<destination.address>[^@:]+)(?::%{GREEDYDATA:_tmp.target_service})?$'
+      ignore_failure: true
+      if: ctx.wallix_pam?.target instanceof String && ctx.destination?.address == null
   - grok:
       field: source.address
       patterns:
