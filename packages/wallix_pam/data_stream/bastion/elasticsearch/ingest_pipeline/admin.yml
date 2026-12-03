@@ -4,12 +4,24 @@ processors:
   - grok:
       field: message
       patterns:
-        - '^Accepted %{WORD:wallix_pam.method} for %{DATA:user.name} from %{IP:source.ip} port %{POSINT:source.port:long} %{GREEDYDATA:wallix_pam.infos}$'
+        - '^%{WORD:_tmp.ssh_result} %{NOTSPACE:wallix_pam.method} for (?:invalid user )?%{DATA:user.name} from %{IP:source.ip} port %{POSINT:source.port:long}(?: %{GREEDYDATA:wallix_pam.infos})?$'
+        - '^Invalid user %{DATA:user.name} from %{IP:source.ip} port %{POSINT:source.port:long}$'
         - '^\s*(?<user.name>[^: ]+) ?: (?:TTY=%{DATA:wallix_pam.tty} ; )?PWD=%{DATA:process.working_directory} ; USER=%{DATA:user.target.name} ; COMMAND=%{GREEDYDATA:process.command_line}$'
         - '^Started %{DATA:_tmp.systemd_scope} - Session %{POSINT:wallix_pam.session_id} of User %{DATA:user.name}\.$'
         - '^Session %{POSINT:wallix_pam.session_id} logged out\. %{GREEDYDATA:wallix_pam.infos}$'
         - '^\[WABWATCHDOG\] %{GREEDYDATA:wallix_pam.infos}\.\.\. %{WORD:_tmp.watchdog_status}!$'
       ignore_failure: true
+  - set:
+      field: _tmp.ssh_outcome
+      value: success
+      if: ctx.log?.syslog?.appname == 'sshd' && ctx._tmp?.ssh_result == 'Accepted'
+  - set:
+      field: _tmp.ssh_outcome
+      value: failure
+      if: >-
+        ctx.log?.syslog?.appname == 'sshd' &&
+        (ctx._tmp?.ssh_result == 'Failed' ||
+        (ctx.message instanceof String && ctx.message.startsWith('Invalid user ')))
   - append:
       field: event.category
       value: authentication
@@ -55,9 +67,9 @@ processors:
       value: start
       allow_duplicates: false
       if: >-
-        ctx.log?.syslog?.appname == 'sshd' ||
+        ctx._tmp?.ssh_outcome == 'success' ||
         ctx.process?.command_line != null ||
-                (ctx.log?.syslog?.appname == 'systemd' && ctx.wallix_pam?.session_id != null)
+        (ctx.log?.syslog?.appname == 'systemd' && ctx.wallix_pam?.session_id != null)
   - append:
       field: event.type
       value: end
@@ -67,14 +79,19 @@ processors:
       field: event.type
       value: info
       allow_duplicates: false
-      if: ctx._tmp?.watchdog_status != null
+      if: ctx._tmp?.watchdog_status != null || (ctx.log?.syslog?.appname == 'sshd' && ctx._tmp?.ssh_outcome != 'success')
   - set:
       field: event.outcome
       value: success
       if: >-
         ctx.event?.outcome == null &&
-        (ctx._tmp?.watchdog_status == null || ctx._tmp.watchdog_status == 'OK')
+        (ctx._tmp?.ssh_outcome == 'success' ||
+        ctx.process?.command_line != null ||
+        ctx.wallix_pam?.session_id != null ||
+        ctx._tmp?.watchdog_status == 'OK')
   - set:
       field: event.outcome
       value: failure
-      if: ctx._tmp?.watchdog_status != null && ctx._tmp.watchdog_status != 'OK'
+      if: >-
+        ctx._tmp?.ssh_outcome == 'failure' ||
+        (ctx._tmp?.watchdog_status != null && ctx._tmp.watchdog_status != 'OK')
