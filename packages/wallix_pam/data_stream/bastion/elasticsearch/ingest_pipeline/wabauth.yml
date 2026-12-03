@@ -62,6 +62,12 @@ processors:
       value: end
       allow_duplicates: false
       if: ctx.wallix_pam?.status == 'success' || ctx.wallix_pam?.status == 'failure'
+  - append:
+      tag: append_event_type_info
+      field: event.type
+      value: info
+      allow_duplicates: false
+      if: ctx.event?.type == null
   - set:
       tag: set_event_outcome_success
       field: event.outcome

@@ -74,7 +74,7 @@ processors:
       tag: set_event_outcome_success
       field: event.outcome
       value: success
-      if: ctx.event?.outcome == null
+      if: ctx.event?.outcome == null && ctx.wallix_pam?.action != null
   - set:
       tag: set_event_reason_from_wallix_pam_infos
       field: event.reason
