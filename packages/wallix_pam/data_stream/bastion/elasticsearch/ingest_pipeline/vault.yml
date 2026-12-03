@@ -58,14 +58,18 @@ processors:
       tag: set_event_outcome_success
       field: event.outcome
       value: success
-      if: ctx.wallix_pam?.result instanceof String && ctx.wallix_pam.result.toLowerCase().contains('successful')
+      if: >-
+        ctx.wallix_pam?.result instanceof String &&
+        ctx.wallix_pam.result.toLowerCase().contains('successful') &&
+        !ctx.wallix_pam.result.toLowerCase().contains('unsuccessful')
   - set:
       tag: set_event_outcome_failure
       field: event.outcome
       value: failure
       if: >-
         ctx.wallix_pam?.result instanceof String &&
-        !ctx.wallix_pam.result.toLowerCase().contains('successful')
+        (!ctx.wallix_pam.result.toLowerCase().contains('successful') ||
+        ctx.wallix_pam.result.toLowerCase().contains('unsuccessful'))
   - set:
       tag: set_event_reason_from_wallix_pam_result
       field: event.reason

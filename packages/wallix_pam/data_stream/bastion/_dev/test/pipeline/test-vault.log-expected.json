@@ -149,6 +149,60 @@
                 "type": "Vault",
                 "vault": "local"
             }
+        },
+        {
+            "@timestamp": "2026-04-24T09:56:02.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "action": "checkin",
+                "category": [
+                    "iam"
+                ],
+                "kind": "event",
+                "original": "<46>Apr 24 09:56:02 srv_wallix WAB(root)[336924] [Vault Activity] type=\"Vault\" action=\"checkin\" user=\"user.name@example.org\" account=\"username\" vault=\"local\" session=\"True\" result=\"Checkin unsuccessful\"",
+                "outcome": "failure",
+                "reason": "Checkin unsuccessful",
+                "type": [
+                    "change"
+                ]
+            },
+            "log": {
+                "syslog": {
+                    "appname": "WAB",
+                    "priority": 46,
+                    "procid": "336924"
+                }
+            },
+            "observer": {
+                "hostname": "srv_wallix",
+                "product": "Bastion",
+                "type": "bastion",
+                "vendor": "Wallix"
+            },
+            "related": {
+                "user": [
+                    "user.name@example.org",
+                    "username"
+                ]
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "user": {
+                "name": "user.name@example.org",
+                "target": {
+                    "name": "username"
+                }
+            },
+            "wallix_pam": {
+                "result": "Checkin unsuccessful",
+                "session": true,
+                "subcomponent": "root",
+                "type": "Vault",
+                "vault": "local"
+            }
         }
     ]
 }
