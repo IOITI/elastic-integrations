@@ -131,9 +131,9 @@ The `bastion` data stream provides authentication, audit, vault, proxy session, 
 | host.containerized | If the host is a container. | boolean |
 | host.os.build | OS build information. | keyword |
 | host.os.codename | OS codename, if any. | keyword |
-| input.type | Input type | keyword |
+| input.type | Input type. | keyword |
 | log.flags | Flags for the log file. | keyword |
-| log.offset | Log offset | long |
+| log.offset | Log offset. | long |
 | log.source.address | Source address from which the log event was read / sent from. | keyword |
 | log.syslog.appname | The device or application that originated the Syslog message, if available. | keyword |
 | log.syslog.priority | Syslog numeric priority of the event, if available. According to RFCs 5424 and 3164, the priority is 8 \* facility + severity. This number is therefore expected to contain a value between 0 and 191. | long |
