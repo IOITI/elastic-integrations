@@ -42,10 +42,19 @@ processors:
       value: host
       allow_duplicates: false
       if: ctx._tmp?.watchdog_status != null
-  - set:
-      field: event.action
-      value: ssh-publickey-accept
-      if: ctx.log?.syslog?.appname == 'sshd' && ctx.event?.action == null
+  - script:
+      lang: painless
+      description: Derive event.action from the SSH authentication method and result.
+      if: ctx._tmp?.ssh_outcome != null && ctx.event?.action == null
+      ignore_failure: true
+      source: |
+        String suffix = ctx._tmp.ssh_outcome == 'success' ? 'accept' : 'failed';
+        if (ctx.wallix_pam?.method instanceof String) {
+          String method = ctx.wallix_pam.method.toLowerCase().replace('/', '-');
+          ctx.event.action = 'ssh-' + method + '-' + suffix;
+        } else {
+          ctx.event.action = 'ssh-invalid-user';
+        }
   - set:
       field: event.action
       value: sudo-command
